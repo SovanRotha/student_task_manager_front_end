@@ -4,18 +4,25 @@ import { useEffect, useState, useMemo } from "react";
 import { useActivity } from "../context/activityContext";
 import Header from "../components/header";
 
+const ACTIVITIES_PER_PAGE = 10;
+
 export default function ActivityPage() {
     const { activities, loading, error, fetchActivities, removeActivity } = useActivity();
     
     // UI state inspired by the Klaris Academic OS audit trail design
     const [searchQuery, setSearchQuery] = useState("");
     const [filterType, setFilterType] = useState<"all" | "created" | "updated" | "deleted">("all");
+    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         void fetchActivities().catch((err) => {
             console.error("Failed to load activity:", err);
         });
     }, [fetchActivities]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, filterType]);
 
     // Filter and search activities
     const filteredActivities = useMemo(() => {
@@ -34,6 +41,12 @@ export default function ActivityPage() {
             return true;
         });
     }, [activities, searchQuery, filterType]);
+
+    const totalPages = Math.ceil(filteredActivities.length / ACTIVITIES_PER_PAGE);
+    const activePage = Math.min(currentPage, Math.max(totalPages, 1));
+    const firstVisibleIndex = filteredActivities.length === 0 ? 0 : (activePage - 1) * ACTIVITIES_PER_PAGE;
+    const visibleActivities = filteredActivities.slice(firstVisibleIndex, firstVisibleIndex + ACTIVITIES_PER_PAGE);
+    const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
     // Statistics counts
     const stats = useMemo(() => {
@@ -150,7 +163,7 @@ export default function ActivityPage() {
                         </div>
 
                         <span className="text-xs font-medium text-slate-400">
-                            Showing {filteredActivities.length} events
+                            Showing {filteredActivities.length === 0 ? 0 : firstVisibleIndex + 1}–{Math.min(firstVisibleIndex + ACTIVITIES_PER_PAGE, filteredActivities.length)} of {filteredActivities.length} events
                         </span>
                     </div>
 
@@ -165,7 +178,7 @@ export default function ActivityPage() {
                         </div>
                     ) : (
                         <ol className="divide-y divide-slate-100">
-                            {filteredActivities.map((activity) => (
+                            {visibleActivities.map((activity) => (
                                 <li key={activity.id} className="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4 hover:bg-slate-50/50 transition-colors p-3 rounded-2xl">
                                     <div className="flex items-start gap-3 min-w-0">
                                         <div className="w-8 h-8 rounded-xl bg-indigo-50 text-[#5145CD] flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">
@@ -204,6 +217,43 @@ export default function ActivityPage() {
                                 </li>
                             ))}
                         </ol>
+                    )}
+
+                    {totalPages > 1 && (
+                        <nav aria-label="Activity log pages" className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 pt-5">
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                                disabled={activePage === 1}
+                                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Previous
+                            </button>
+                            {pageNumbers.map((page) => (
+                                <button
+                                    key={page}
+                                    type="button"
+                                    onClick={() => setCurrentPage(page)}
+                                    aria-current={activePage === page ? "page" : undefined}
+                                    aria-label={`Page ${page}`}
+                                    className={`h-9 min-w-9 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                                        activePage === page
+                                            ? "border-[#5145CD] bg-[#5145CD] text-white"
+                                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                                    }`}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                                disabled={activePage === totalPages}
+                                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Next
+                            </button>
+                        </nav>
                     )}
                 </div>
 

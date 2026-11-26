@@ -1,0 +1,28 @@
+[debug] [2026-11-26T11:20:53.707Z] ----------------------------------------------------------------------
+[debug] [2026-11-26T11:20:53.711Z] Command:       C:\Program Files\nodejs\node.exe D:\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js login:list
+[debug] [2026-11-26T11:20:53.711Z] CLI Version:   15.37.0
+[debug] [2026-11-26T11:20:53.711Z] Platform:      win32
+[debug] [2026-11-26T11:20:53.711Z] Node Version:  v24.10.0
+[debug] [2026-11-26T11:20:53.711Z] Detected Agent: antigravity
+[debug] [2026-11-26T11:20:53.711Z] Time:          Thu Nov 26 2026 18:20:53 GMT+0700 (Indochina Time)
+[debug] [2026-11-26T11:20:53.712Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-26T11:20:53.723Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] Logged in as sovanrothapit@gmail.com
+[debug] [2026-11-26T11:20:54.805Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-11-26T11:20:54.805Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[warn] !  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection. 
+[debug] [2026-11-26T11:20:54.808Z] Failed to fetch MOTD Error: ENOSPC: no space left on device, write
+[debug] [2026-11-26T11:21:02.377Z] Analytics tracking failed during error path: Timed out. {}
+[debug] [2026-11-26T11:21:02.380Z] Error: ENOSPC: no space left on device, write
+    at Object.writeSync (node:fs:922:3)
+    at writeFile.writeFileSync [as sync] (D:\npm-cache\_npx\ba4f1959e38407b5\node_modules\write-file-atomic\index.js:215:10)
+    at set all (D:\npm-cache\_npx\ba4f1959e38407b5\node_modules\configstore\index.js:61:20)
+    at Configstore.delete (D:\npm-cache\_npx\ba4f1959e38407b5\node_modules\configstore\index.js:101:12)
+    at process.<anonymous> (D:\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\cli.js:95:45)
+    at process.emit (node:events:520:35)
+    at process.exit (node:internal/process/per_thread:236:15)
+    at D:\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\command.js:130:25
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[error] 
+[error] Error: An unexpected error has occurred.

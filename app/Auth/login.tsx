@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useAuth } from "../context/authContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import GoogleAuthButton from "../components/googleAuthButton";
+import { extractAuthErrorMessage } from "../service/Auth/auth";
 
 function Login() {
-    const { login } = useAuth();
+    const { login, loginWithGoogle } = useAuth();
     const router = useRouter();
 
     const [email, setEmail] = useState("");
@@ -14,6 +16,9 @@ function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
+
+    const isBusy = loading || googleLoading;
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -24,11 +29,24 @@ function Login() {
         try {
             await login(email, password);
             router.push("/dashboard");
-        } catch (error: unknown) {
-            const responseError = error as { response?: { data?: { detail?: string } } };
-            setError(responseError.response?.data?.detail || "Invalid email or password");
+        } catch (err: unknown) {
+            setError(extractAuthErrorMessage(err, "Invalid email or password"));
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleGoogleLogin = async (idToken: string) => {
+        setError("");
+        setGoogleLoading(true);
+
+        try {
+            await loginWithGoogle(idToken);
+            router.push("/dashboard");
+        } catch (err: unknown) {
+            setError(extractAuthErrorMessage(err, "Google sign-in failed. Please try again."));
+        } finally {
+            setGoogleLoading(false);
         }
     };
 
@@ -60,7 +78,7 @@ function Login() {
                             <div>
                                 <div className="flex items-center gap-2">
                                     <span className="font-jakarta font-bold text-lg tracking-tight text-[#1E293B]">
-                                        TaskFlow
+                                        Komnot
                                     </span>
                                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#6C63FF]/10 text-[#5145CD]">
                                         STUDENT
@@ -160,7 +178,7 @@ function Login() {
 
                             <button
                                 type="submit"
-                                disabled={loading}
+                                disabled={isBusy}
                                 className="w-full bg-[#6C63FF] hover:bg-[#5145CD] active:scale-[0.99] text-white py-3.5 rounded-xl font-jakarta font-semibold text-sm shadow-lg shadow-[#6C63FF]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 <span>{loading ? "Signing in..." : "Sign In"}</span>
@@ -171,12 +189,25 @@ function Login() {
                                 )}
                             </button>
                         </form>
+
+                        <div className="my-5 flex items-center gap-3 text-xs font-medium text-slate-400">
+                            <span className="h-px flex-1 bg-slate-200" />
+                            <span>or</span>
+                            <span className="h-px flex-1 bg-slate-200" />
+                        </div>
+
+                        <GoogleAuthButton
+                            mode="login"
+                            disabled={isBusy}
+                            onCredential={handleGoogleLogin}
+                            onError={setError}
+                        />
                     </div>
 
                     {/* Footer */}
                     <div className="mt-10 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <span>
-                            New to Student Task Manager?{" "}
+                            New to Komnot?{" "}
                             <Link href="/register" className="font-semibold text-[#5145CD] hover:text-[#6C63FF]">
                                 Create an account
                             </Link>
@@ -185,7 +216,7 @@ function Login() {
                 </div>
 
                 <aside className="hidden lg:flex lg:col-span-5 flex-col justify-center rounded-3xl border border-[#6C63FF]/10 bg-[#E0E7FF]/50 p-8">
-                    <span className="mb-5 inline-flex w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#5145CD] shadow-xs">Student Task Manager</span>
+                    <span className="mb-5 inline-flex w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#5145CD] shadow-xs">Komnot</span>
                     <h2 className="font-jakarta mb-3 text-2xl font-bold leading-snug text-[#1E293B]">Your coursework, in one place.</h2>
                     <p className="mb-7 text-sm leading-relaxed text-slate-600">Manage tasks, organize them by category, and review your notifications and activity.</p>
                     <ul className="space-y-3 text-sm font-medium text-slate-700">

@@ -94,10 +94,10 @@ function Sidebar() {
 
                                 <div>
                                     <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
-                                        TaskFlow
+                                        Komnot
                                     </h1>
                                     <p className="text-[11px] text-slate-500">
-                                        Student Task Manager
+                                        Personal Task Manager
                                     </p>
                                 </div>
                             </div>

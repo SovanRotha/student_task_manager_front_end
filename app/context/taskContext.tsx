@@ -7,11 +7,14 @@ import {
     useState,
     useCallback,
     ReactNode,
+    useEffect,
+    useRef,
 } from "react";
 
 import type { Task } from "../model/task/task";
 import { useActivity } from "./activityContext";
 import { useAuth } from "./authContext";
+import { useNotification } from "./notificationContext";
 
 import {
     getAllTasks,
@@ -47,9 +50,66 @@ export function TaskContextProvider({
 }) {
     const { logActivity } = useActivity();
     const { user } = useAuth();
+    const { addNotification } = useNotification();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const addNotificationRef = useRef(addNotification);
+    addNotificationRef.current = addNotification;
+    const pendingDeadlineAlerts = useRef(new Set<string>());
+
+    const checkTaskDeadlines = useCallback(async (taskList: Task[]) => {
+        if (!user?.id) return;
+        const storageKey = `task-deadline-alerts-${user.id}`;
+        let sentAlerts: string[];
+        try {
+            sentAlerts = JSON.parse(localStorage.getItem(storageKey) ?? "[]") as string[];
+        } catch {
+            sentAlerts = [];
+        }
+
+        const now = Date.now();
+        const sent = new Set(sentAlerts);
+        for (const task of taskList) {
+            const status = task.status?.toLowerCase().replace(/[-_\s]/g, "");
+            if (status === "completed" || !task.due_date && !task.dueDate) continue;
+
+            const rawDueDate = task.due_date ?? task.dueDate;
+            if (!rawDueDate) continue;
+            const dueAt = /^\d{4}-\d{2}-\d{2}$/.test(rawDueDate)
+                ? new Date(`${rawDueDate}T23:59:59`)
+                : new Date(rawDueDate);
+            const dueTime = dueAt.getTime();
+            if (Number.isNaN(dueTime)) continue;
+
+            const isOverdue = dueTime < now;
+            const isAlmostDue = !isOverdue && dueTime - now <= 24 * 60 * 60 * 1000;
+            if (!isOverdue && !isAlmostDue) continue;
+
+            const alertType = isOverdue ? "overdue" : "deadline";
+            const dedupeKey = `${task.id}:${dueAt.toISOString()}:${alertType}`;
+            if (sent.has(dedupeKey) || pendingDeadlineAlerts.current.has(dedupeKey)) continue;
+
+            pendingDeadlineAlerts.current.add(dedupeKey);
+            try {
+                await addNotificationRef.current({
+                    user_id: user.id,
+                    task_id: task.id,
+                    title: isOverdue ? "Task overdue" : "Deadline approaching",
+                    message: isOverdue
+                        ? `“${task.title}” is past its deadline. Review the task and update its status.`
+                        : `“${task.title}” is due within the next 24 hours. Make time to finish it.`,
+                    type: alertType,
+                });
+                sent.add(dedupeKey);
+                localStorage.setItem(storageKey, JSON.stringify([...sent]));
+            } catch (err) {
+                console.error(`Failed to create ${alertType} alert for task ${task.id}:`, err);
+            } finally {
+                pendingDeadlineAlerts.current.delete(dedupeKey);
+            }
+        }
+    }, [user?.id]);
 
     // Fetch all tasks
     const fetchTasks = useCallback(async () => {
@@ -64,13 +124,27 @@ export function TaskContextProvider({
 
             const data = await getAllTasks(user.id);
             setTasks(data);
+            await checkTaskDeadlines(data);
         } catch (err) {
             setError("Failed to fetch tasks.");
             throw err;
         } finally {
             setLoading(false);
         }
-    }, [user?.id]);
+    }, [checkTaskDeadlines, user?.id]);
+
+    useEffect(() => {
+        if (!user?.id) return;
+        void fetchTasks().catch((err) => {
+            console.error("Failed to check task deadlines:", err);
+        });
+        const timer = window.setInterval(() => {
+            void fetchTasks().catch((err) => {
+                console.error("Failed to check task deadlines:", err);
+            });
+        }, 5 * 60 * 1000);
+        return () => window.clearInterval(timer);
+    }, [fetchTasks, user?.id]);
 
     // Fetch task by ID
     const fetchTaskById = async (id: number): Promise<Task | null> => {

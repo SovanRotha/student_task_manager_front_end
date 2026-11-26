@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Student Task Manager",
+    title: "Komnot",
     description: "Manage your tasks efficiently",
 };
 

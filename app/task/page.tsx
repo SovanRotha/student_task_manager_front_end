@@ -222,7 +222,11 @@ function TaskPage() {
                                     ].map((tab) => (
                                         <button
                                             key={tab.id}
-                                            onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                                            type="button"
+                                            onClick={(event) => {
+                                                event.preventDefault();
+                                                setActiveTab(tab.id as typeof activeTab);
+                                            }}
                                             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                                                 activeTab === tab.id
                                                     ? "bg-white text-[#5145CD] shadow-xs border border-slate-200/60"

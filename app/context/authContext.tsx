@@ -10,14 +10,16 @@ import {
 } from "react";
 
 import {
+    getCurrentUser,
+    googleAuth as googleAuthService,
     login as loginService,
     register as registerService,
     normalizeUser,
-    
 } from "../service/Auth/auth";
 
 import Api from "../service/Api/api";
 import { User } from "../model/Auth/auth";
+import { createNotification } from "../service/notification/notification";
 
 interface AuthContextType {
     user: User | null;
@@ -25,7 +27,8 @@ interface AuthContextType {
     isAuthenticated: boolean;
     isLoading: boolean;
     login: (email: string, password: string) => Promise<void>;
-    register: (name: string, email: string, password: string) => Promise<boolean>;
+    register: (name: string, email: string, password: string, profile?: string | null) => Promise<boolean>;
+    loginWithGoogle: (idToken: string) => Promise<{ isNewUser: boolean }>;
     logout: () => void;
 }
 
@@ -40,64 +43,34 @@ export const AuthContextProvider = ({
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    // Restore authentication when refreshing the browser
-    useEffect(() => {
-        const savedToken = localStorage.getItem("token");
-        const savedUser = localStorage.getItem("user");
+    const applySession = (nextToken: string, nextUser: User | null) => {
+        setUser(nextUser);
+        setToken(nextToken);
 
-        if (savedToken) {
-            setToken(savedToken);
-            Api.defaults.headers.common["Authorization"] =
-                `Bearer ${savedToken}`;
+        localStorage.setItem("token", nextToken);
+        if (nextUser) {
+            localStorage.setItem("user", JSON.stringify(nextUser));
+        } else {
+            localStorage.removeItem("user");
         }
 
-        if (savedUser) {
-            try {
-                setUser(JSON.parse(savedUser) as User);
-            } catch {
-                localStorage.removeItem("user");
-                setUser(normalizeUser(null, savedToken ?? ""));
-            }
-        } else if (savedToken) {
-            const restoredUser = normalizeUser(null, savedToken);
-            setUser(restoredUser);
-            if (restoredUser) localStorage.setItem("user", JSON.stringify(restoredUser));
-        }
-
-        setIsLoading(false);
-    }, []);
-
-    const login = async (email: string, password: string) => {
-        const data = await loginService(email, password);
-
-        setUser(data.user);
-        setToken(data.token);
-
-        localStorage.setItem("token", data.token);
-        if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
-
-        Api.defaults.headers.common["Authorization"] =
-            `Bearer ${data.token}`;
+        Api.defaults.headers.common["Authorization"] = `Bearer ${nextToken}`;
     };
 
-    const register = async (
-        name: string,
-        email: string,
-        password: string
-    ): Promise<boolean> => {
-        const data = await registerService(name, email, password);
-
-        if (!data.token) return false;
-
-        setUser(data.user);
-        setToken(data.token);
-
-        localStorage.setItem("token", data.token);
-        if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
-
-        Api.defaults.headers.common["Authorization"] =
-            `Bearer ${data.token}`;
-        return true;
+    const notifyAccount = async (account: User | null, title: string, message: string) => {
+        if (!account?.id) return;
+        try {
+            const notification = await createNotification({
+                user_id: account.id,
+                title,
+                message,
+                type: "account",
+            });
+            window.dispatchEvent(new CustomEvent("account-notification-created", { detail: notification }));
+        } catch (error) {
+            // Account alerts are best effort and must never prevent sign-in.
+            console.error("Failed to create account notification:", error);
+        }
     };
 
     const logout = () => {
@@ -110,6 +83,98 @@ export const AuthContextProvider = ({
         delete Api.defaults.headers.common["Authorization"];
     };
 
+    // Restore authentication when refreshing the browser
+    useEffect(() => {
+        let active = true;
+
+        const restoreSession = async () => {
+            await Promise.resolve();
+            if (!active) return;
+
+            const savedToken = localStorage.getItem("token");
+            const savedUser = localStorage.getItem("user");
+            let restoredUser: User | null = null;
+
+            if (savedToken) {
+                setToken(savedToken);
+                Api.defaults.headers.common["Authorization"] =
+                    `Bearer ${savedToken}`;
+            }
+
+            if (savedUser) {
+                try {
+                    restoredUser = JSON.parse(savedUser) as User;
+                    setUser(restoredUser);
+                } catch {
+                    localStorage.removeItem("user");
+                    restoredUser = normalizeUser(null, savedToken ?? "");
+                    setUser(restoredUser);
+                }
+            } else if (savedToken) {
+                restoredUser = normalizeUser(null, savedToken);
+                setUser(restoredUser);
+                if (restoredUser) localStorage.setItem("user", JSON.stringify(restoredUser));
+            }
+
+            setIsLoading(false);
+
+            if (savedToken && (!restoredUser?.email || !restoredUser?.name)) {
+                try {
+                    const freshUser = await getCurrentUser(savedToken);
+                    if (active && freshUser) {
+                        setUser(freshUser);
+                        localStorage.setItem("user", JSON.stringify(freshUser));
+                    }
+                } catch (error: unknown) {
+                    const status = (error as { response?: { status?: number } }).response?.status;
+                    if (active && status === 401) {
+                        logout();
+                    }
+                }
+            }
+        };
+
+        void restoreSession();
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const login = async (email: string, password: string) => {
+        const data = await loginService(email, password);
+        applySession(data.token, data.user);
+        await notifyAccount(data.user, "Successful sign in", "You signed in to your Komnot account.");
+    };
+
+    const register = async (
+        name: string,
+        email: string,
+        password: string,
+        profile: string | null = null
+    ): Promise<boolean> => {
+        const data = await registerService(name, email, password, profile);
+
+        if (!data.token) return false;
+
+        applySession(data.token, data.user);
+        await notifyAccount(data.user, "Welcome to Komnot", "Your account is ready. Start by adding your first task.");
+        return true;
+    };
+
+    const loginWithGoogle = async (idToken: string): Promise<{ isNewUser: boolean }> => {
+        const data = await googleAuthService(idToken);
+        applySession(data.token, data.user);
+        await notifyAccount(
+            data.user,
+            data.isNewUser ? "Welcome to Komnot" : "Successful sign in",
+            data.isNewUser
+                ? "Your account is ready. Start by adding your first task."
+                : "You signed in to your Komnot account."
+        );
+        return { isNewUser: data.isNewUser };
+    };
+
     return (
         <AuthContext.Provider
             value={{
@@ -119,6 +184,7 @@ export const AuthContextProvider = ({
                 isLoading,
                 login,
                 register,
+                loginWithGoogle,
                 logout,
             }}
         >
