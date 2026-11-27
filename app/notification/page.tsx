@@ -9,6 +9,8 @@ import { useCategory } from "../context/categoryContext";
 import type { Notification } from "../model/notification/notification";
 import Header from "../components/header";
 
+const NOTIFICATIONS_PER_PAGE = 10;
+
 export default function NotificationPage() {
     const { user } = useAuth();
     const { tasks, fetchTasks } = useTask();
@@ -36,6 +38,11 @@ export default function NotificationPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [activeTab, setActiveTab] = useState<string>("all");
     const [typeFilter, setTypeFilter] = useState("all");
+    const [currentPage, setCurrentPage] = useState(1);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, activeTab, typeFilter]);
 
     const pageError = error ?? (!user?.id ? "Your user session is unavailable. Please sign in again." : null);
 
@@ -129,6 +136,12 @@ export default function NotificationPage() {
             return true;
         });
     }, [notifications, searchQuery, activeTab, typeFilter]);
+
+    const totalPages = Math.ceil(filteredNotifications.length / NOTIFICATIONS_PER_PAGE);
+    const activePage = Math.min(currentPage, Math.max(totalPages, 1));
+    const firstVisibleIndex = filteredNotifications.length === 0 ? 0 : (activePage - 1) * NOTIFICATIONS_PER_PAGE;
+    const visibleNotifications = filteredNotifications.slice(firstVisibleIndex, firstVisibleIndex + NOTIFICATIONS_PER_PAGE);
+    const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
     return (
         <main className="min-h-screen bg-[#F8FAFC] text-[#1E293B] pb-12 font-inter">
@@ -387,7 +400,7 @@ export default function NotificationPage() {
                                     No notifications found.
                                 </div>
                             ) : (
-                                filteredNotifications.map((notification) => (
+                                visibleNotifications.map((notification) => (
                                     <article
                                         key={notification.id}
                                         className={`bg-white rounded-3xl p-6 shadow-sm border border-slate-100 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4 ${
@@ -441,6 +454,43 @@ export default function NotificationPage() {
                                         </div>
                                     </article>
                                 ))
+                            )}
+
+                            {totalPages > 1 && (
+                                <nav aria-label="Notification pages" className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 pt-5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                                        disabled={activePage === 1}
+                                        className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Previous
+                                    </button>
+                                    {pageNumbers.map((page) => (
+                                        <button
+                                            key={page}
+                                            type="button"
+                                            onClick={() => setCurrentPage(page)}
+                                            aria-current={activePage === page ? "page" : undefined}
+                                            aria-label={`Page ${page}`}
+                                            className={`h-9 min-w-9 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                                                activePage === page
+                                                    ? "border-[#5145CD] bg-[#5145CD] text-white"
+                                                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                                            }`}
+                                        >
+                                            {page}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                                        disabled={activePage === totalPages}
+                                        className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Next
+                                    </button>
+                                </nav>
                             )}
                         </div>
 

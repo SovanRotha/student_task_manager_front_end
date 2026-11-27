@@ -15,6 +15,7 @@ import {
     login as loginService,
     register as registerService,
     normalizeUser,
+    updateCurrentUser,
 } from "../service/Auth/auth";
 
 import Api from "../service/Api/api";
@@ -29,6 +30,7 @@ interface AuthContextType {
     login: (email: string, password: string) => Promise<void>;
     register: (name: string, email: string, password: string, profile?: string | null) => Promise<boolean>;
     loginWithGoogle: (idToken: string) => Promise<{ isNewUser: boolean }>;
+    updateProfile: (updates: { name: string; profile: string | null }) => Promise<void>;
     logout: () => void;
 }
 
@@ -82,6 +84,15 @@ export const AuthContextProvider = ({
 
         delete Api.defaults.headers.common["Authorization"];
     };
+
+    const updateProfile = async (updates: { name: string; profile: string | null }) => {
+        if (!user?.id) throw new Error("Your user session is unavailable. Please sign in again.");
+        const updatedUser = await updateCurrentUser(user.id, updates);
+        const nextUser = { ...user, ...updatedUser };
+        setUser(nextUser);
+        localStorage.setItem("user", JSON.stringify(nextUser));
+    };
+
 
     // Restore authentication when refreshing the browser
     useEffect(() => {
@@ -185,6 +196,7 @@ export const AuthContextProvider = ({
                 login,
                 register,
                 loginWithGoogle,
+                updateProfile,
                 logout,
             }}
         >

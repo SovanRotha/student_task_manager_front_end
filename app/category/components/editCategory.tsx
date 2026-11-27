@@ -43,7 +43,7 @@ function EditCategory({ category, onCancel }: EditCategoryProps) {
     };
 
     return (
-        <div className="max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 font-inter">
+        <div className="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100 font-inter">
             <style jsx global>{`
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
                 .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -58,7 +58,7 @@ function EditCategory({ category, onCancel }: EditCategoryProps) {
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#5145CD] bg-indigo-50 px-2.5 py-1 rounded-full">
                             Workspace Management
                         </span>
-                        <h2 className="font-jakarta text-xl font-extrabold text-[#1E293B] mt-1">
+                        <h2 id="edit-category-title" className="font-jakarta text-xl font-extrabold text-[#1E293B] mt-1">
                             Edit Category
                         </h2>
                     </div>

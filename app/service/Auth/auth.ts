@@ -82,6 +82,15 @@ export const getCurrentUser = async (token?: string): Promise<User | null> => {
     return normalizeUser(response.data, token ?? "");
 };
 
+
+export const updateCurrentUser = async (id: number, updates: Pick<User, "name" | "profile">): Promise<User> => {
+    const response = await Api.patch<User>(`/users/${id}`, updates);
+    const token = typeof window !== "undefined" ? window.localStorage.getItem("token") ?? "" : "";
+    const user = normalizeUser(response.data, token);
+    if (!user) throw new Error("The profile response did not include a valid user.");
+    return user;
+};
+
 async function resolveUserForToken(rawUser: unknown, token: string): Promise<User | null> {
     const normalized = normalizeUser(rawUser, token);
     if (normalized?.email && normalized?.name && normalized.profile) {

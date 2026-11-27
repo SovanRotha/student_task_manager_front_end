@@ -122,14 +122,28 @@ function CategoryPage() {
 
                 {/* Modals for Add / Edit */}
                 {showAdd && (
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-                        <AddCategory onCancel={handleClose} />
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4 sm:p-6"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) handleClose();
+                        }}
+                    >
+                        <div role="dialog" aria-modal="true" aria-labelledby="create-category-title" className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl">
+                            <AddCategory onCancel={handleClose} />
+                        </div>
                     </div>
                 )}
 
                 {selectedCategory && (
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-                        <EditCategory key={selectedCategory.id} category={selectedCategory} onCancel={handleClose} />
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4 sm:p-6"
+                        onMouseDown={(event) => {
+                            if (event.target === event.currentTarget) handleClose();
+                        }}
+                    >
+                        <div role="dialog" aria-modal="true" aria-labelledby="edit-category-title" className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl">
+                            <EditCategory key={selectedCategory.id} category={selectedCategory} onCancel={handleClose} />
+                        </div>
                     </div>
                 )}
 

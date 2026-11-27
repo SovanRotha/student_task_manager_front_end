@@ -5,6 +5,7 @@ import {
     createContext,
     useContext,
     useState,
+    useEffect,
     ReactNode,
 } from "react";
 
@@ -24,7 +25,18 @@ export function SidebarContextProvider({
 }: {
     children: ReactNode;
 }) {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        const desktopQuery = window.matchMedia("(min-width: 768px)");
+        const syncSidebarToViewport = (event: MediaQueryList | MediaQueryListEvent) => {
+            setIsOpen(event.matches);
+        };
+
+        syncSidebarToViewport(desktopQuery);
+        desktopQuery.addEventListener("change", syncSidebarToViewport);
+        return () => desktopQuery.removeEventListener("change", syncSidebarToViewport);
+    }, []);
 
     const toggleSidebar = () => {
         setIsOpen((prev) => !prev);

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import komnotLogo from "../Image/komnot.jpg";
 import { useAuth } from "../context/authContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -70,11 +72,7 @@ function Login() {
                     <div>
                         {/* App Brand */}
                         <div className="flex items-center gap-3 mb-10">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6C63FF] to-[#5145CD] flex items-center justify-center text-white shadow-md shadow-[#6C63FF]/25">
-                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
+                            <Image src={komnotLogo} alt="Komnot logo" width={64} height={64} className="h-12 w-12 rounded-xl object-contain" />
                             <div>
                                 <div className="flex items-center gap-2">
                                     <span className="font-jakarta font-bold text-lg tracking-tight text-[#1E293B]">
