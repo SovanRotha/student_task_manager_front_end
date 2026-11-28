@@ -22,7 +22,15 @@ function EditTaskModal({
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<{
+        title: string;
+        description: string;
+        category_id: string;
+        priority: string;
+        status: Task["status"];
+        due_date: string;
+        time: string;
+    }>({
         title: "",
         description: "",
         category_id: "",
@@ -247,11 +255,11 @@ function EditTaskModal({
                                 Workflow Status
                             </label>
                             <div className="grid grid-cols-3 gap-2">
-                                {[
+                                {([
                                     { id: "pending", label: "Pending" },
                                     { id: "in_progress", label: "In Progress" },
                                     { id: "completed", label: "Completed" },
-                                ].map((st) => (
+                                ] satisfies { id: Task["status"]; label: string }[]).map((st) => (
                                     <button
                                         key={st.id}
                                         type="button"

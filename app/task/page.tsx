@@ -117,7 +117,7 @@ function TaskPage() {
             }
             if (sortBy === "priority") {
                 const rank: Record<string, number> = { high: 1, medium: 2, low: 3 };
-                return (rank[a.priority] || 4) - (rank[b.priority] || 4);
+                return (rank[a.priority ?? ""] || 4) - (rank[b.priority ?? ""] || 4);
             }
             return a.title.localeCompare(b.title);
         });
@@ -130,7 +130,7 @@ function TaskPage() {
         return high || active[0] || tasks[0];
     }, [tasks]);
 
-    const getPriorityStyle = (priority: string) => {
+    const getPriorityStyle = (priority: string | undefined) => {
         switch (priority) {
             case "high":
                 return "bg-red-50 text-red-700 border border-red-100";
@@ -347,7 +347,7 @@ function TaskPage() {
 
                                                         <td className="py-4 px-4 whitespace-nowrap">
                                                             <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md capitalize ${getPriorityStyle(task.priority)}`}>
-                                                                {task.priority} priority
+                                                                {task.priority ?? "medium"} priority
                                                             </span>
                                                         </td>
 
