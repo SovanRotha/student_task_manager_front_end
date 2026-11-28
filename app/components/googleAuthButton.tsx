@@ -10,6 +10,7 @@ interface GoogleCredentialResponse {
 interface GoogleAccountsId {
     initialize: (config: {
         client_id: string;
+        auto_select: false;
         callback: (response: GoogleCredentialResponse) => void;
     }) => void;
     renderButton: (
@@ -70,6 +71,8 @@ export default function GoogleAuthButton({
 
         googleId.initialize({
             client_id: GOOGLE_CLIENT_ID,
+            // Never silently choose a previously used Google account.
+            auto_select: false,
             callback: (response) => {
                 const credential = response.credential?.trim();
                 if (!credential) {
