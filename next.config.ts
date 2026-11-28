@@ -1,17 +1,19 @@
 import type { NextConfig } from "next";
 
+const apiBackendUrl = (process.env.API_BACKEND_URL || "https://studenttaskmanagerbackend-production.up.railway.app").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
     cacheComponents: true,
     partialPrefetching: true,
 
     async rewrites() {
-  return [
-    {
-      source: "/api/:path*",
-      destination: "http://127.0.0.1:8001/api/:path*",
+        return [
+            {
+                source: "/api/:path*",
+                destination: `${apiBackendUrl}/api/:path*`,
+            },
+        ];
     },
-  ];
-},
 
     turbopack: {
         rules: {
