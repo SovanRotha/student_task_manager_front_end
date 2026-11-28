@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const apiBackendUrl = (process.env.API_BACKEND_URL || "https://studenttaskmanagerbackend-production.up.railway.app").replace(/\/$/, "");
+const apiBackendUrl = (process.env.API_BACKEND_URL || "https://studenttaskmanagerbackend-production-2378bf4e.up.railway.app").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
     cacheComponents: true,
