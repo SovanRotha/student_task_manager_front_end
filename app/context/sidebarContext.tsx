@@ -6,14 +6,17 @@ import {
     useContext,
     useState,
     useEffect,
+    useCallback,
     ReactNode,
 } from "react";
 
 interface SidebarContextType {
     isOpen: boolean;
+    isHidden: boolean;
     toggleSidebar: () => void;
     closeSidebar: () => void;
     openSidebar: () => void;
+    setHidden: (hidden: boolean) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(
@@ -26,6 +29,7 @@ export function SidebarContextProvider({
     children: ReactNode;
 }) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isHidden, setIsHidden] = useState(false);
 
     useEffect(() => {
         const desktopQuery = window.matchMedia("(min-width: 768px)");
@@ -50,13 +54,19 @@ export function SidebarContextProvider({
         setIsOpen(true);
     };
 
+    const setHidden = useCallback((hidden: boolean) => {
+        setIsHidden(hidden);
+    }, []);
+
     return (
         <SidebarContext.Provider
             value={{
                 isOpen,
+                isHidden,
                 toggleSidebar,
                 closeSidebar,
                 openSidebar,
+                setHidden,
             }}
         >
             {children}

@@ -7,6 +7,7 @@ import type { Category } from "../model/category/category";
 import Header from "../components/header";
 import AddCategory from "./components/addCategory";
 import EditCategory from "./components/editCategory";
+import { useSidebar } from "../context/sidebarContext";
 
 function CategoryPage() {
     const {
@@ -17,6 +18,7 @@ function CategoryPage() {
         removeCategory,
     } = useCategory();
     const { tasks, fetchTasks } = useTask();
+    const { setHidden } = useSidebar();
 
     const [showAdd, setShowAdd] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
@@ -26,6 +28,8 @@ function CategoryPage() {
         void fetchCategories().catch(() => undefined);
         void fetchTasks().catch(() => undefined);
     }, [fetchCategories, fetchTasks]);
+
+    useEffect(() => () => setHidden(false), [setHidden]);
 
     const handleDelete = async (id: number) => {
         if (!confirm("Are you sure you want to delete this category?")) {
@@ -42,6 +46,7 @@ function CategoryPage() {
     const handleClose = () => {
         setShowAdd(false);
         setSelectedCategory(null);
+        setHidden(false);
     };
 
     // Filter categories based on search input
@@ -112,7 +117,10 @@ function CategoryPage() {
 
                     {!showAdd && !selectedCategory && (
                         <button
-                            onClick={() => setShowAdd(true)}
+                            onClick={() => {
+                                setHidden(true);
+                                setShowAdd(true);
+                            }}
                             className="inline-flex items-center gap-2 rounded-xl bg-[#5145CD] hover:bg-[#6C63FF] text-white text-xs font-semibold px-5 py-3 shadow-md shadow-[#5145CD]/20 transition-all cursor-pointer shrink-0"
                         >
                             <span>+ New Category</span>
@@ -205,6 +213,7 @@ function CategoryPage() {
                                                 <button
                                                     onClick={() => {
                                                         setShowAdd(false);
+                                                        setHidden(true);
                                                         setSelectedCategory(category);
                                                     }}
                                                     className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"

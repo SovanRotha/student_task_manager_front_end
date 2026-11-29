@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTask } from "../../context/taskContext";
 import { useCategory } from "../../context/categoryContext";
+import { useSidebar } from "../../context/sidebarContext";
 import type { Task } from "../../model/task/task";
 
 interface EditTaskModalProps {
@@ -18,6 +19,7 @@ function EditTaskModal({
 }: EditTaskModalProps) {
     const { editTask } = useTask();
     const { categories } = useCategory();
+    const { setHidden } = useSidebar();
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -39,6 +41,11 @@ function EditTaskModal({
         due_date: "",
         time: "17:00",
     });
+
+    useEffect(() => {
+        setHidden(isOpen);
+        return () => setHidden(false);
+    }, [isOpen, setHidden]);
 
     // Populate form when selecting a task
     useEffect(() => {

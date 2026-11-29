@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTask } from "../../context/taskContext";
 import { useCategory } from "../../context/categoryContext";
 import { useAuth } from "../../context/authContext";
+import { useSidebar } from "../../context/sidebarContext";
 import type { Task } from "../../model/task/task";
 
 interface AddTaskModalProps {
@@ -16,9 +17,15 @@ function AddTaskModal({ isOpen, onClose }: AddTaskModalProps) {
     const { addTask } = useTask();
     const { categories, fetchCategories } = useCategory();
     const { user } = useAuth();
+    const { setHidden } = useSidebar();
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        setHidden(isOpen);
+        return () => setHidden(false);
+    }, [isOpen, setHidden]);
 
     useEffect(() => {
         if (isOpen && categories.length === 0) {

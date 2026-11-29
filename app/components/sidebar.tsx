@@ -68,7 +68,7 @@ function Sidebar() {
     const pathname = usePathname();
     const router = useRouter();
 
-    const { isOpen, toggleSidebar, closeSidebar } = useSidebar();
+    const { isOpen, isHidden, toggleSidebar, closeSidebar } = useSidebar();
     const { user, logout, updateProfile } = useAuth();
     const profileImageSrc = getProfileImageSrc(user?.profile);
     const [profileOpen, setProfileOpen] = useState(false);
@@ -88,7 +88,7 @@ function Sidebar() {
     }, [profileOpen, user]);
 
     // The root route is the login screen, so it should use the full viewport.
-    if (pathname === "/" || pathname === "/login" || pathname === "/register") {
+    if (isHidden || pathname === "/" || pathname === "/login" || pathname === "/register") {
         return null;
     }
 
