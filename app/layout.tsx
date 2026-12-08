@@ -48,7 +48,7 @@ export default function RootLayout({
                                     <SidebarContextProvider>
                                         <CategoryContextProvider>
                                             <TaskContextProvider>
-                                            <div className="flex h-screen w-full overflow-hidden bg-white">
+                                            <div className="flex h-screen w-full overflow-hidden bg-[#F6F7FB]">
 
                                             {/* Shared Sidebar */}
                                             <Sidebar />

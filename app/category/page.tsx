@@ -89,17 +89,11 @@ function CategoryPage() {
     }, [categories, tasks]);
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC] text-[#1E293B] pb-12 font-inter">
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-                .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-                .font-inter { font-family: 'Inter', sans-serif; }
-            `}</style>
-
+        <main className="workspace-page pb-12 font-inter">
             {/* Top Navigation Header */}
             <Header searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
-            <div className="max-w-7xl mx-auto px-6 pt-6 space-y-6">
+            <div className="workspace-container space-y-6">
                 
                 {/* Page Title & Banner Section */}
                 <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -131,12 +125,12 @@ function CategoryPage() {
                 {/* Modals for Add / Edit */}
                 {showAdd && (
                     <div
-                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4 sm:p-6"
+                        className="modal-overlay fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm sm:p-6"
                         onMouseDown={(event) => {
                             if (event.target === event.currentTarget) handleClose();
                         }}
                     >
-                        <div role="dialog" aria-modal="true" aria-labelledby="create-category-title" className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl">
+                        <div role="dialog" aria-modal="true" aria-labelledby="create-category-title" className="modal-panel max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl">
                             <AddCategory onCancel={handleClose} />
                         </div>
                     </div>
@@ -144,12 +138,12 @@ function CategoryPage() {
 
                 {selectedCategory && (
                     <div
-                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4 sm:p-6"
+                        className="modal-overlay fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm sm:p-6"
                         onMouseDown={(event) => {
                             if (event.target === event.currentTarget) handleClose();
                         }}
                     >
-                        <div role="dialog" aria-modal="true" aria-labelledby="edit-category-title" className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl">
+                        <div role="dialog" aria-modal="true" aria-labelledby="edit-category-title" className="modal-panel max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl">
                             <EditCategory key={selectedCategory.id} category={selectedCategory} onCancel={handleClose} />
                         </div>
                     </div>

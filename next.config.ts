@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
-const apiBackendUrl = (process.env.API_BACKEND_URL || "https://studenttaskmanagerbackend-production-2378bf4e.up.railway.app").replace(/\/$/, "");
+const defaultApiBackendUrl =
+    process.env.NODE_ENV === "development"
+        ? "http://localhost:8001"
+        : "https://studenttaskmanagerbackend-production-2378bf4e.up.railway.app";
+const apiBackendUrl = (process.env.API_BACKEND_URL || defaultApiBackendUrl).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
     cacheComponents: true,

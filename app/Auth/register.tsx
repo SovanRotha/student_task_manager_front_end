@@ -58,21 +58,10 @@ export default function Register() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#EEF2FF]/60 p-4 sm:p-8 text-[#1E293B]">
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-
-                .font-jakarta {
-                    font-family: 'Plus Jakarta Sans', sans-serif;
-                }
-                .font-inter {
-                    font-family: 'Inter', sans-serif;
-                }
-            `}</style>
-
+        <div className="auth-page min-h-screen flex items-center justify-center p-4 sm:p-8 text-[#1E293B]">
             <div className="font-inter w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {/* Left Card: Focused Student Registration */}
-                <div className="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-12 shadow-[0_8px_30px_rgb(30,41,59,0.04)] border border-slate-100 flex flex-col justify-between">
+                <div className="auth-card app-surface lg:col-span-7 bg-white rounded-3xl p-8 sm:p-12 flex flex-col justify-between">
                     <div>
                         {/* App Brand */}
                         <Link href="/" className="inline-flex items-center gap-3 mb-10">

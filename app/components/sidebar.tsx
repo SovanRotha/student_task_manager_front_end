@@ -161,22 +161,24 @@ function Sidebar() {
                     <aside
                         aria-hidden={!isOpen}
                         inert={!isOpen}
-                        className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] min-h-0 w-72 max-w-[calc(100vw-1rem)] flex-col overflow-y-auto overscroll-contain border-r border-slate-200/80 bg-gradient-to-b from-white via-white to-indigo-50/40 px-3 py-4 shadow-xl shadow-slate-900/10 transition-all duration-300 ease-in-out will-change-transform sm:px-4 sm:py-5 md:sticky md:top-0 md:h-screen md:max-w-none md:z-20 md:shadow-none md:shrink-0 ${
+                        className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] min-h-0 w-[272px] max-w-[calc(100vw-1rem)] flex-col overflow-y-auto overscroll-contain border-r border-indigo-100/70 bg-white/95 px-3.5 py-4 shadow-[12px_0_40px_rgba(27,31,66,0.12)] backdrop-blur-xl transition-[transform,width,padding] duration-300 ease-in-out will-change-transform sm:px-4 sm:py-5 md:sticky md:top-0 md:z-20 md:h-screen md:max-w-none md:shadow-[4px_0_24px_rgba(27,31,66,0.035)] md:shrink-0 ${
                             isOpen
-                                ? "translate-x-0 md:w-72"
+                                ? "translate-x-0 md:w-[272px]"
                                 : "-translate-x-full md:translate-x-0 md:w-0 md:overflow-hidden md:border-r-0 md:px-0"
                         }`}
                     >
-                        <div className="mb-6 flex shrink-0 items-center justify-between rounded-2xl bg-white/80 px-2 py-2 sm:mb-8 sm:px-3">
+                        <div className="mb-7 flex shrink-0 items-center justify-between rounded-2xl px-2 py-2 sm:mb-9 sm:px-2.5">
                             <div className="flex min-w-0 items-center gap-2">
-                                <Image src={komnotLogo} alt="Komnot logo" width={64} height={64} className="h-12 w-12 rounded-xl object-contain" />
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-100 ring-1 ring-indigo-100/80">
+                                    <Image src={komnotLogo} alt="Komnot logo" width={64} height={64} className="h-9 w-9 rounded-xl object-contain" />
+                                </div>
 
                                 <div className="min-w-0">
-                                    <h1 className="truncate text-lg font-extrabold tracking-tight text-slate-900">
+                                    <h1 className="truncate text-[17px] font-extrabold tracking-tight text-slate-900">
                                         Komnot
                                     </h1>
-                                    <p className="text-[11px] text-slate-500">
-                                        Personal Task Manager
+                                    <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
+                                        Study workspace
                                     </p>
                                 </div>
                             </div>
@@ -185,18 +187,18 @@ function Sidebar() {
                                 type="button"
                                 onClick={toggleSidebar}
                                 aria-label="Close navigation menu"
-                                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 md:hidden"
+                                className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 md:hidden"
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
                         <div className="min-h-0 flex-1">
-                            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                                Workspace
+                            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                                Your workspace
                             </p>
 
-                            <nav aria-label="Main navigation" className="space-y-1.5">
+                            <nav aria-label="Main navigation" className="space-y-1">
                                 {menuItems.map((item) => {
                                     const Icon = item.icon;
                                     const isActive =
@@ -208,13 +210,15 @@ function Sidebar() {
                                             key={item.href}
                                             href={item.href}
                                             onClick={handleNavigation}
-                                            className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all ${
+                                            aria-current={isActive ? "page" : undefined}
+                                            className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
                                                 isActive
-                                                    ? "bg-gradient-to-r from-indigo-50 to-violet-50 text-[#5145CD] shadow-sm ring-1 ring-indigo-100"
-                                                    : "text-slate-600 hover:bg-white hover:text-slate-950 hover:shadow-sm"
+                                                    ? "bg-gradient-to-r from-violet-50 to-indigo-50/70 text-[#5145CD] shadow-sm ring-1 ring-indigo-100/80"
+                                                    : "text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-950"
                                             }`}
                                         >
-                                            <Icon size={20} />
+                                            <span className={`absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#6254DC] transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`} />
+                                            <Icon size={19} strokeWidth={isActive ? 2.2 : 1.8} className={`shrink-0 transition-colors ${isActive ? "text-[#6254DC]" : "text-slate-400 group-hover:text-slate-600"}`} />
 
                                             <span className="flex-1">{item.name}</span>
 
@@ -229,32 +233,34 @@ function Sidebar() {
                             </nav>
                         </div>
 
-                        <div className="border-t border-gray-100 pt-4">
+                        <div className="mt-6 border-t border-slate-100 pt-4">
                             <button
                                 type="button"
                                 onClick={() => setProfileOpen(true)}
-                                className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 text-left shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
+                                className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-slate-100/90 bg-white p-2.5 text-left shadow-[0_3px_14px_rgba(35,40,70,0.045)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
                                 aria-label="Open profile details"
                             >
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 font-bold text-[#5145CD]">
-                                    {profileImageSrc ? <img src={profileImageSrc} alt="" className="h-full w-full rounded-2xl object-cover" /> : user?.name?.charAt(0).toUpperCase() || "U"}
+                                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-100 to-indigo-100 font-bold text-[#5145CD] ring-1 ring-indigo-100">
+                                    {profileImageSrc ? <img src={profileImageSrc} alt="" className="h-full w-full object-cover" /> : user?.name?.charAt(0).toUpperCase() || "U"}
+                                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-bold text-slate-900">
+                                    <p className="truncate text-[13px] font-bold text-slate-900">
                                         {user?.name || "Student"}
                                     </p>
 
-                                    <p className="truncate text-xs text-slate-500">
+                                    <p className="truncate text-[11px] text-slate-500">
                                         {user?.email || "Student Account"}
                                     </p>
                                 </div>
-                                <UserRound size={16} className="ml-auto shrink-0 text-slate-400" />
+                                <UserRound size={15} className="ml-auto shrink-0 text-slate-400" />
                             </button>
 
                             <button
+                                type="button"
                                 onClick={handleLogout}
-                                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-600"
+                                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
                             >
                                 <LogOut size={20} />
                                 Logout
@@ -264,12 +270,12 @@ function Sidebar() {
 
             {profileOpen && (
                 <div
-                    className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4"
+                    className="modal-overlay fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"
                     onMouseDown={(event) => {
                         if (event.target === event.currentTarget) setProfileOpen(false);
                     }}
                 >
-                    <section role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+                    <section role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" className="modal-panel app-surface w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
                         <div className="mb-6 flex items-start justify-between gap-4">
                             <div>
                                 <p className="text-xs font-bold uppercase tracking-wider text-[#5145CD]">Account</p>
@@ -334,7 +340,7 @@ function Sidebar() {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Profile picture preview"
-                    className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-5"
+                    className="modal-overlay fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-5 backdrop-blur-sm"
                     onClick={() => setShowLargeProfileImage(false)}
                 >
                     <button type="button" onClick={() => setShowLargeProfileImage(false)} className="absolute right-5 top-5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20">

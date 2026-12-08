@@ -11,9 +11,14 @@ import type { Task } from "../../model/task/task";
 interface AddTaskModalProps {
     isOpen: boolean;
     onClose: () => void;
+    placement?: "center" | "top";
 }
 
-function AddTaskModal({ isOpen, onClose }: AddTaskModalProps) {
+function AddTaskModal({
+    isOpen,
+    onClose,
+    placement = "center",
+}: AddTaskModalProps) {
     const { addTask } = useTask();
     const { categories, fetchCategories } = useCategory();
     const { user } = useAuth();
@@ -128,18 +133,16 @@ function AddTaskModal({ isOpen, onClose }: AddTaskModalProps) {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 font-inter backdrop-blur-xs"
+            className={`modal-overlay fixed inset-0 z-50 flex justify-center overflow-y-auto bg-slate-950/50 px-4 pb-6 font-inter backdrop-blur-sm ${
+                placement === "top"
+                    ? "items-start pt-5 sm:pt-8"
+                    : "items-center py-4"
+            }`}
             onMouseDown={(e) => {
                 if (e.target === e.currentTarget) handleClose();
             }}
         >
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-                .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-                .font-inter { font-family: 'Inter', sans-serif; }
-            `}</style>
-
-            <div className="w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="modal-panel app-surface w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden max-h-[90vh] flex flex-col">
                 
                 <div className="p-6 pb-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <h2 className="font-jakarta text-lg font-bold text-[#1E293B]">New task</h2>

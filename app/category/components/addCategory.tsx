@@ -52,13 +52,7 @@ function AddCategory({ onCancel }: AddCategoryProps) {
     };
 
     return (
-        <div className="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100 font-inter">
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-                .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-                .font-inter { font-family: 'Inter', sans-serif; }
-            `}</style>
-
+        <div className="app-surface max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-100 font-inter">
             <form onSubmit={handleSubmit} className="space-y-6">
                 
                 {/* Header */}

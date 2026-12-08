@@ -57,17 +57,11 @@ export default function ActivityPage() {
     }, [activities]);
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC] text-[#1E293B] pb-12 font-inter">
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-                .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-                .font-inter { font-family: 'Inter', sans-serif; }
-            `}</style>
-
+        <main className="workspace-page pb-12 font-inter">
             {/* Header Component with Live Search */}
             <Header searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
-            <div className="max-w-7xl mx-auto px-6 pt-6 space-y-6">
+            <div className="workspace-container space-y-6">
                 
                 {/* Top Banner Section */}
                 <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

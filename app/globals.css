@@ -1,5 +1,165 @@
 @import "tailwindcss";
 
+:root {
+    color-scheme: light;
+    --app-bg: #f6f7fb;
+    --app-ink: #172033;
+    --app-muted: #697386;
+    --app-primary: #6254dc;
+    --app-primary-strong: #5042c8;
+    --app-border: #e8eaf2;
+    --app-surface: rgba(255, 255, 255, 0.9);
+}
+
+* {
+    scrollbar-color: #c9cde0 transparent;
+    scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: #c9cde0;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #aab0ca;
+    background-clip: padding-box;
+}
+
+body {
+    color: var(--app-ink);
+    background:
+        radial-gradient(ellipse at 82% 0%, rgba(216, 211, 255, 0.22), transparent 34rem),
+        var(--app-bg);
+    font-family: var(--font-geist-sans), sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    color: #312e81;
+    background: rgba(196, 181, 253, 0.55);
+}
+
+button,
+a,
+input,
+textarea,
+select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(98, 84, 220, 0.3);
+    outline-offset: 2px;
+}
+
+.font-inter {
+    font-family: var(--font-geist-sans), sans-serif;
+}
+
+.font-jakarta {
+    font-family: var(--font-geist-sans), sans-serif;
+    letter-spacing: -0.025em;
+}
+
+.workspace-page {
+    min-height: 100%;
+    background:
+        radial-gradient(ellipse at 84% 0%, rgba(224, 220, 255, 0.22), transparent 34rem),
+        var(--app-bg);
+    color: var(--app-ink);
+}
+
+.workspace-container {
+    width: min(100%, 1480px);
+    margin-inline: auto;
+    padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2.75rem;
+}
+
+.workspace-page .bg-white.rounded-3xl,
+.workspace-page .bg-white.rounded-2xl {
+    border-color: var(--app-border);
+    box-shadow: 0 8px 26px rgba(34, 39, 68, 0.035);
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.workspace-page article.bg-white.rounded-3xl:hover {
+    transform: translateY(-2px);
+    border-color: rgba(195, 190, 239, 0.8);
+    box-shadow: 0 14px 32px rgba(48, 47, 94, 0.075);
+}
+
+.workspace-page h1,
+.workspace-page h2,
+.workspace-page h3 {
+    letter-spacing: -0.025em;
+}
+
+.auth-page {
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 18% 12%, rgba(196, 181, 253, 0.34), transparent 28rem),
+        radial-gradient(ellipse at 86% 84%, rgba(165, 180, 252, 0.24), transparent 30rem),
+        #f6f7fb;
+}
+
+.auth-card {
+    border-color: rgba(226, 228, 240, 0.9);
+    box-shadow: 0 24px 70px rgba(39, 39, 82, 0.09);
+}
+
+.auth-feature-card {
+    background:
+        radial-gradient(ellipse at top right, rgba(255, 255, 255, 0.5), transparent 60%),
+        linear-gradient(145deg, rgba(239, 237, 255, 0.95), rgba(226, 232, 255, 0.75));
+    box-shadow: 0 18px 48px rgba(73, 68, 153, 0.07);
+}
+
+.workspace-header-inner {
+    width: min(100%, 1480px);
+    margin-inline: auto;
+}
+
+button {
+    transition:
+        color 160ms ease,
+        background-color 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease;
+}
+
+.app-surface {
+    border: 1px solid rgba(229, 231, 242, 0.9);
+    background: var(--app-surface);
+    box-shadow: 0 8px 26px rgba(34, 39, 68, 0.035);
+    backdrop-filter: blur(14px);
+}
+
+.modal-overlay {
+    animation: overlay-enter 180ms ease-out both;
+}
+
+.modal-panel {
+    animation: panel-enter 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
 @keyframes route-enter {
     from {
         opacity: 0;
@@ -9,12 +169,43 @@
     }
 }
 
+@keyframes overlay-enter {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes panel-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .route-transition {
-    animation: route-enter 220ms ease-out both;
+    animation: route-enter 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .route-transition {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .route-transition,
+    .modal-overlay,
+    .modal-panel {
         animation: none;
     }
 }

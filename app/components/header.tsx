@@ -88,22 +88,22 @@ function Header({
 
     return (
         <>
-            <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-sm border-b border-slate-100 px-4 sm:px-6 py-3.5 text-[#1E293B]">
-                <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <header className="sticky top-0 z-30 w-full border-b border-white/70 bg-[#F6F7FB]/85 px-4 py-3 text-[#1E293B] shadow-[0_8px_24px_rgba(35,40,70,0.025)] backdrop-blur-xl sm:px-6">
+                <div className="workspace-header-inner flex items-center justify-between gap-3 sm:gap-5">
 
                     {/* Mobile Sidebar Toggle */}
                     <button
                         type="button"
                         onClick={toggleSidebar}
                         aria-label="Toggle navigation"
-                        className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+                        className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#5145CD] md:hidden"
                     >
                         <Menu size={20} />
                     </button>
 
                     {/* Search Input */}
-                    <div className="relative flex-1 max-w-xl">
-                        <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                    <div className="relative max-w-2xl flex-1">
+                        <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
                             <svg
                                 className="w-4 h-4"
                                 fill="none"
@@ -123,20 +123,21 @@ function Header({
                             type="text"
                             value={currentSearch}
                             onChange={handleSearchChange}
-                            placeholder="Search tasks, assignments, notes..."
-                            className="w-full bg-[#EEF2FF]/75 hover:bg-[#EEF2FF] focus:bg-white text-sm text-[#1E293B] placeholder:text-slate-400 rounded-xl pl-11 pr-4 py-2.5 border border-transparent focus:border-[#6C63FF]/40 focus:ring-4 focus:ring-[#6C63FF]/10 outline-none transition-all"
+                            placeholder="Search your workspace..."
+                            aria-label="Search your workspace"
+                            className="w-full rounded-2xl border border-slate-200/80 bg-white/85 py-2.5 pl-11 pr-4 text-sm text-[#1E293B] shadow-[0_2px_8px_rgba(35,40,70,0.025)] outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#6254DC]/50 focus:bg-white focus:ring-4 focus:ring-[#6254DC]/10"
                         />
                     </div>
 
                     {/* Right Actions */}
-                    <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
 
                         {/* Notification Bell */}
                         <button
                             type="button"
                             aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
                             onClick={() => router.push("/notification")}
-                            className="relative p-2.5 rounded-xl text-slate-600 hover:text-[#1E293B] hover:bg-slate-100/80 transition-colors cursor-pointer"
+                            className="relative rounded-xl border border-slate-200/80 bg-white p-2.5 text-slate-500 shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#5145CD]"
                         >
                             <svg
                                 className="w-5 h-5"
@@ -153,7 +154,7 @@ function Header({
                             </svg>
 
                             {unreadCount > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-500 ring-2 ring-white text-[9px] text-white flex items-center justify-center">
+                                <span                                 className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-[#F6F7FB]">
                                     {unreadCount}
                                 </span>
                             )}
@@ -166,7 +167,7 @@ function Header({
                                 setIsAddTaskOpen(true);
                                 onNewTaskClick?.();
                             }}
-                            className="inline-flex items-center gap-2 bg-[#5145CD] hover:bg-[#6C63FF] active:scale-[0.98] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm shadow-[#5145CD]/25 transition-all cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#6254DC] to-[#5145CD] px-3.5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(98,84,220,0.22)] transition-all hover:-translate-y-0.5 hover:shadow-[0_9px_20px_rgba(98,84,220,0.28)] active:translate-y-0 active:scale-[0.98] sm:px-4"
                         >
                             <svg
                                 className="w-4 h-4"
@@ -189,13 +190,13 @@ function Header({
                         <button
                             type="button"
                             aria-label="User Profile"
-                            className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 hover:ring-2 hover:ring-[#6C63FF]/30 transition-all flex items-center justify-center bg-[#6C63FF]/10 text-[#5145CD] font-semibold text-xs cursor-pointer"
+                            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-white bg-gradient-to-br from-violet-100 to-indigo-100 text-xs font-bold text-[#5145CD] shadow-sm ring-1 ring-indigo-100 transition-all hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-200"
                         >
                             {profileImageSrc && !avatarFailed ? (
                                 <img
                                     src={profileImageSrc}
                                     alt={user?.name || "User avatar"}
-                                    className="w-full h-full object-cover"
+                                    className="h-full w-full object-cover"
                                     onError={() => setAvatarFailed(true)}
                                 />
                             ) : (
@@ -210,6 +211,7 @@ function Header({
             <AddTaskModal
                 isOpen={isAddTaskOpen}
                 onClose={() => setIsAddTaskOpen(false)}
+                placement="top"
             />
         </>
     );
