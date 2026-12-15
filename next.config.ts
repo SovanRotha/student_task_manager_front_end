@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
-const defaultApiBackendUrl =
-    process.env.NODE_ENV === "development"
-        ? "http://localhost:8001"
-        : "https://studenttaskmanagerbackend-production-2378bf4e.up.railway.app";
+// Always use the deployed Railway API. Set API_BACKEND_URL to override (e.g. a local backend).
+const defaultApiBackendUrl = "https://studenttaskmanagerbackend-production-2378bf4e.up.railway.app";
 const apiBackendUrl = (process.env.API_BACKEND_URL || defaultApiBackendUrl).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
