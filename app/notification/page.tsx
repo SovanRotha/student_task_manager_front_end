@@ -8,6 +8,7 @@ import { useTask } from "../context/taskContext";
 import { useCategory } from "../context/categoryContext";
 import type { Notification } from "../model/notification/notification";
 import Header from "../components/header";
+import TelegramConnect from "../components/telegramConnect";
 
 const NOTIFICATIONS_PER_PAGE = 5;
 
@@ -169,6 +170,8 @@ export default function NotificationPage() {
                         </button>
                     </div>
                 </div>
+
+                <TelegramConnect />
 
                 {/* Top Quick Status Metrics Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
