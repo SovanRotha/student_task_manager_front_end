@@ -14,11 +14,6 @@ export default function ActivityPage() {
     const [filterType, setFilterType] = useState<"all" | "created" | "updated" | "deleted">("all");
     const [currentPage, setCurrentPage] = useState(1);
 
-    useEffect(() => {
-        void fetchActivities().catch((err) => {
-            console.error("Failed to load activity:", err);
-        });
-    }, [fetchActivities]);
 
     useEffect(() => {
         setCurrentPage(1);

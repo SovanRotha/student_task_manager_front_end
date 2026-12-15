@@ -23,19 +23,13 @@ function Header({
     const router = useRouter();
 
     const { user } = useAuth();
-    const { notifications, fetchNotifications } = useNotification();
+    const { notifications } = useNotification();
     const { toggleSidebar } = useSidebar();
 
     const [internalSearch, setInternalSearch] = useState("");
     const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
 
-    // Fetch notifications
-    useEffect(() => {
-        if (user?.id && notifications.length === 0) {
-            void fetchNotifications().catch(() => undefined);
-        }
-    }, [user?.id, notifications.length, fetchNotifications]);
 
     // Count unread notifications
     const unreadCount = notifications.filter(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useTask } from "../context/taskContext";
 import { useCategory } from "../context/categoryContext";
 import type { Task } from "../model/task/task";
@@ -14,11 +14,10 @@ function TaskPage() {
         tasks,
         loading,
         error,
-        fetchTasks,
         editTask,
         removeTask,
     } = useTask();
-    const { categories, fetchCategories } = useCategory();
+    const { categories } = useCategory();
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
@@ -32,10 +31,6 @@ function TaskPage() {
     const [sortBy, setSortBy] = useState<"deadline" | "priority" | "title">("deadline");
 
     // Fetch tasks
-    useEffect(() => {
-        void fetchTasks().catch(() => undefined);
-        void fetchCategories().catch(() => undefined);
-    }, [fetchTasks, fetchCategories]);
 
     // Open edit modal / side panel preview
     const handleEdit = (task: Task) => {

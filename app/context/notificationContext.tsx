@@ -92,6 +92,11 @@ export function NotificationContextProvider({ children }: { children: ReactNode 
         void fetchNotifications().catch((err) => {
             console.error("Failed to load notifications:", err);
         });
+        // The server adds deadline reminders on its own; check for them quietly.
+        const timer = window.setInterval(() => {
+            void fetchNotifications().catch(() => undefined);
+        }, 60 * 1000);
+        return () => window.clearInterval(timer);
     }, [authLoading, fetchNotifications, user?.id]);
 
     useEffect(() => {

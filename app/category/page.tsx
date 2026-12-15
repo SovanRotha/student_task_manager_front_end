@@ -14,20 +14,15 @@ function CategoryPage() {
         categories,
         loading,
         error,
-        fetchCategories,
         removeCategory,
     } = useCategory();
-    const { tasks, fetchTasks } = useTask();
+    const { tasks } = useTask();
     const { setHidden } = useSidebar();
 
     const [showAdd, setShowAdd] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
-    useEffect(() => {
-        void fetchCategories().catch(() => undefined);
-        void fetchTasks().catch(() => undefined);
-    }, [fetchCategories, fetchTasks]);
 
     useEffect(() => () => setHidden(false), [setHidden]);
 

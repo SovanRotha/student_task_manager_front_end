@@ -4,6 +4,7 @@ import {
     createContext,
     useCallback,
     useContext,
+    useEffect,
     useState,
     type ReactNode,
 } from "react";
@@ -61,6 +62,13 @@ export function ActivityContextProvider({ children }: { children: ReactNode }) {
             setLoading(false);
         }
     }, [user?.id]);
+
+    // Load activity once per signed-in user; new entries are added by logActivity.
+    useEffect(() => {
+        void fetchActivities().catch((err) => {
+            console.error("Failed to load activity:", err);
+        });
+    }, [fetchActivities, user?.id]);
 
     const fetchActivityById = async (id: number): Promise<ActivityLog | null> => {
         try {

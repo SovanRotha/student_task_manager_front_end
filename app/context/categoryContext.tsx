@@ -6,6 +6,7 @@ import {
     useContext,
     useState,
     useCallback,
+    useEffect,
     ReactNode,
 } from "react";
 
@@ -73,6 +74,13 @@ export function CategoryContextProvider({
             setLoading(false);
         }
     }, [user?.id]);
+
+    // Load categories once per signed-in user; pages reuse this data.
+    useEffect(() => {
+        void fetchCategories().catch((err) => {
+            console.error("Failed to load categories:", err);
+        });
+    }, [fetchCategories, user?.id]);
 
     // Get category by ID
     const fetchCategoryById = async (

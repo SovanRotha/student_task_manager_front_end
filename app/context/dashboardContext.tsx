@@ -10,12 +10,16 @@ import {
 import axios from "axios";
 import type { DashboardData } from "../model/dashboard/dashboard";
 import { getDashboard } from "../service/dashboard/dashboard";
+import { useAuth } from "./authContext";
 
 interface DashboardContextValue {
     dashboard: DashboardData | null;
     loading: boolean;
     error: string | null;
+    /** True when tasks changed since the dashboard was last loaded. */
+    isStale: boolean;
     fetchDashboard: () => Promise<void>;
+    markDashboardStale: () => void;
 }
 
 const DashboardContext = createContext<DashboardContextValue | undefined>(undefined);
@@ -30,15 +34,26 @@ function getErrorMessage(err: unknown): string {
 }
 
 export function DashboardContextProvider({ children }: { children: ReactNode }) {
-    const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+    // Remember which account the data belongs to, so another account never sees it.
+    const [loaded, setLoaded] = useState<{ userId: number | undefined; data: DashboardData } | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [tasksChanged, setTasksChanged] = useState(true);
+    const { user } = useAuth();
+    const userId = user?.id;
+    const isCurrentUser = loaded !== null && loaded.userId === userId;
+    const dashboard = isCurrentUser ? loaded.data : null;
+    const isStale = tasksChanged || !isCurrentUser;
+
+    const markDashboardStale = useCallback(() => setTasksChanged(true), []);
 
     const fetchDashboard = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            setDashboard(await getDashboard());
+            const data = await getDashboard();
+            setLoaded({ userId, data });
+            setTasksChanged(false);
         } catch (err) {
             console.error("Failed to load dashboard:", err);
             setError(getErrorMessage(err));
@@ -46,10 +61,10 @@ export function DashboardContextProvider({ children }: { children: ReactNode }) 
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [userId]);
 
     return (
-        <DashboardContext.Provider value={{ dashboard, loading, error, fetchDashboard }}>
+        <DashboardContext.Provider value={{ dashboard, loading, error, isStale, fetchDashboard, markDashboardStale }}>
             {children}
         </DashboardContext.Provider>
     );

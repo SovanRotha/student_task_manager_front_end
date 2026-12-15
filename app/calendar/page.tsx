@@ -1,22 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTask } from "../context/taskContext";
 import type { Task } from "../model/task/task";
 import Header from "../components/header";
 import Link from "next/link";
 
 function Calendar() {
-    const { tasks, loading, error, fetchTasks } = useTask();
+    const { tasks, loading, error } = useTask();
 
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [searchQuery, setSearchQuery] = useState("");
 
-    // Fetch tasks when the page loads
-    useEffect(() => {
-        void fetchTasks().catch(() => {});
-    }, [fetchTasks]);
 
     // Format date as YYYY-MM-DD
     const getDateKey = (date: Date) => {

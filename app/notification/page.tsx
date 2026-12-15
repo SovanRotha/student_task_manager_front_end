@@ -13,14 +13,13 @@ const NOTIFICATIONS_PER_PAGE = 5;
 
 export default function NotificationPage() {
     const { user } = useAuth();
-    const { tasks, fetchTasks } = useTask();
-    const { categories, fetchCategories } = useCategory();
+    const { tasks } = useTask();
+    const { categories } = useCategory();
     const {
         notifications,
         scheduledReminders,
         loading,
         error,
-        fetchNotifications,
         scheduleReminder,
         editNotification,
         removeNotification: removeNotificationFromContext,
@@ -46,17 +45,6 @@ export default function NotificationPage() {
 
     const pageError = error ?? (!user?.id ? "Your user session is unavailable. Please sign in again." : null);
 
-    useEffect(() => {
-        void fetchNotifications().catch((err) => {
-            console.error("Failed to load notifications:", err);
-        });
-        void fetchTasks().catch((err) => {
-            console.error("Failed to load tasks for reminders:", err);
-        });
-        void fetchCategories().catch((err) => {
-            console.error("Failed to load categories for reminders:", err);
-        });
-    }, [fetchNotifications, fetchTasks, fetchCategories]);
 
     const handleCreate = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();

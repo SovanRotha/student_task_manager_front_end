@@ -14,6 +14,7 @@ import {
 import type { Task } from "../model/task/task";
 import { useActivity } from "./activityContext";
 import { useAuth } from "./authContext";
+import { useDashboard } from "./dashboardContext";
 import { useNotification } from "./notificationContext";
 
 import {
@@ -50,7 +51,8 @@ export function TaskContextProvider({
 }) {
     const { logActivity } = useActivity();
     const { user } = useAuth();
-    const { addNotification } = useNotification();
+    const { addNotification, fetchNotifications } = useNotification();
+    const { markDashboardStale } = useDashboard();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -146,6 +148,11 @@ export function TaskContextProvider({
         return () => window.clearInterval(timer);
     }, [fetchTasks, user?.id]);
 
+    // Dashboard totals depend on tasks, so reload them next time it is opened.
+    useEffect(() => {
+        markDashboardStale();
+    }, [tasks, markDashboardStale]);
+
     // Fetch task by ID
     const fetchTaskById = async (id: number): Promise<Task | null> => {
         return await getTaskById(id);
@@ -161,6 +168,7 @@ export function TaskContextProvider({
             const newTask = await createTask(task);
 
             setTasks((prev) => [...prev, newTask]);
+            void fetchNotifications().catch(() => undefined);
             await logActivity("task_created", `Created task "${newTask.title}"`, newTask.id);
 
             return newTask;
@@ -190,6 +198,7 @@ export function TaskContextProvider({
                     item.id === id ? updatedTask : item
                 )
             );
+            void fetchNotifications().catch(() => undefined);
             await logActivity("task_updated", `Updated task "${updatedTask.title}"`, id);
 
             return updatedTask;

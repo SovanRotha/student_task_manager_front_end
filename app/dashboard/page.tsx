@@ -17,13 +17,14 @@ function formatDate(value?: string | null) {
 }
 
 function DashboardPage() {
-    const { dashboard, loading, error, fetchDashboard } = useDashboard();
+    const { dashboard, loading, error, isStale, fetchDashboard } = useDashboard();
     const { user } = useAuth();
     const [searchQuery, setSearchQuery] = useState("");
 
     useEffect(() => {
+        if (!isStale) return;
         void fetchDashboard().catch(() => undefined);
-    }, [fetchDashboard]);
+    }, [isStale, fetchDashboard]);
 
     const filterTasks = (tasks: Task[] = []) => {
         const q = searchQuery.trim().toLowerCase();
