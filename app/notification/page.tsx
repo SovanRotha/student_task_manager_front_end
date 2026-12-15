@@ -385,7 +385,7 @@ export default function NotificationPage() {
                                 Notification Feed ({filteredNotifications.length})
                             </h2>
 
-                            {loading ? (
+                            {loading && notifications.length === 0 ? (
                                 <div className="bg-white rounded-3xl p-12 text-center text-slate-400 border border-slate-100 shadow-sm">
                                     Loading notifications…
                                 </div>

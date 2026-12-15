@@ -190,7 +190,7 @@ function Calendar() {
                             ))}
                         </div>
 
-                        {loading ? (
+                        {loading && tasks.length === 0 ? (
                             <div className="py-24 text-center text-slate-400">Loading calendar...</div>
                         ) : error ? (
                             <div className="py-24 text-center text-red-500">{error}</div>
