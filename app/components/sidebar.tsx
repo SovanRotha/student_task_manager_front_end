@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useSidebar } from "../context/sidebarContext";
 import { useAuth } from "../context/authContext";
-import komnotLogo from "../Image/komnot.jpg";
+import komnotLogo from "../../public/komnot-icon.png";
 
 import {
     LayoutDashboard,
@@ -18,6 +18,8 @@ import {
     LogOut,
     X,
     UserRound,
+    ChevronLeft,
+    ChevronRight,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -78,6 +80,15 @@ function Sidebar() {
     const [profileSaving, setProfileSaving] = useState(false);
     const [profileError, setProfileError] = useState("");
     const [showLargeProfileImage, setShowLargeProfileImage] = useState(false);
+    const [isDesktop, setIsDesktop] = useState(false);
+
+    useEffect(() => {
+        const desktopQuery = window.matchMedia("(min-width: 768px)");
+        const syncViewport = (event: MediaQueryList | MediaQueryListEvent) => setIsDesktop(event.matches);
+        syncViewport(desktopQuery);
+        desktopQuery.addEventListener("change", syncViewport);
+        return () => desktopQuery.removeEventListener("change", syncViewport);
+    }, []);
 
     useEffect(() => {
         if (!profileOpen) return;
@@ -159,26 +170,26 @@ function Sidebar() {
                     />
 
                     <aside
-                        aria-hidden={!isOpen}
-                        inert={!isOpen}
-                        className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] min-h-0 w-[272px] max-w-[calc(100vw-1rem)] flex-col overflow-y-auto overscroll-contain border-r border-indigo-100/70 bg-white/95 px-3.5 py-4 shadow-[12px_0_40px_rgba(27,31,66,0.12)] backdrop-blur-xl transition-[transform,width,padding] duration-300 ease-in-out will-change-transform sm:px-4 sm:py-5 md:sticky md:top-0 md:z-20 md:h-screen md:max-w-none md:shadow-[4px_0_24px_rgba(27,31,66,0.035)] md:shrink-0 ${
+                        aria-hidden={!isOpen && !isDesktop}
+                        inert={!isOpen && !isDesktop}
+                        className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] min-h-0 w-[276px] max-w-[calc(100vw-1rem)] flex-col overflow-y-auto overscroll-contain border-r border-slate-200/80 bg-[#FCFCFF] px-4 py-4 shadow-[16px_0_48px_rgba(27,31,66,0.13)] transition-[transform,width,padding] duration-300 ease-in-out will-change-transform sm:px-5 sm:py-5 md:sticky md:top-0 md:z-20 md:h-screen md:max-w-none md:shadow-[5px_0_24px_rgba(27,31,66,0.035)] md:shrink-0 ${
                             isOpen
                                 ? "translate-x-0 md:w-[272px]"
-                                : "-translate-x-full md:translate-x-0 md:w-0 md:overflow-hidden md:border-r-0 md:px-0"
+                                : "-translate-x-full md:translate-x-0 md:w-[76px] md:overflow-y-auto md:px-2"
                         }`}
                     >
-                        <div className="mb-7 flex shrink-0 items-center justify-between rounded-2xl px-2 py-2 sm:mb-9 sm:px-2.5">
-                            <div className="flex min-w-0 items-center gap-2">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-100 ring-1 ring-indigo-100/80">
-                                    <Image src={komnotLogo} alt="Komnot logo" width={64} height={64} className="h-9 w-9 rounded-xl object-contain" />
+                        <div className={`mb-7 flex shrink-0 items-center justify-between border-b border-slate-200/70 px-1 pb-6 sm:mb-8 sm:px-0.5 ${isOpen ? "" : "md:flex-col md:gap-2"}`}>
+                            <div className={`flex min-w-0 items-center gap-3 ${isOpen ? "" : "md:justify-center"}`}>
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[15px] bg-white shadow-[0_2px_7px_rgba(31,41,55,0.08)] ring-1 ring-slate-200/80">
+                                    <Image src={komnotLogo} alt="Komnot logo" width={48} height={48} className="h-12 w-12 object-cover" />
                                 </div>
 
-                                <div className="min-w-0">
-                                    <h1 className="truncate text-[17px] font-extrabold tracking-tight text-slate-900">
+                                <div className={`min-w-0 ${isOpen ? "" : "md:hidden"}`}>
+                                    <h1 className="truncate text-[20px] font-extrabold tracking-[-0.045em] text-slate-900">
                                         Komnot
                                     </h1>
-                                    <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
-                                        Study workspace
+                                    <p className="mt-0.5 text-[12px] font-medium tracking-[0.02em] text-slate-500">
+                                        Your study space
                                     </p>
                                 </div>
                             </div>
@@ -187,18 +198,28 @@ function Sidebar() {
                                 type="button"
                                 onClick={toggleSidebar}
                                 aria-label="Close navigation menu"
-                                className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 md:hidden"
+                                className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-white hover:text-slate-900 md:hidden"
                             >
                                 <X size={20} />
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={toggleSidebar}
+                                aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+                                aria-expanded={isOpen}
+                                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-[#5145CD] md:flex"
+                            >
+                                {isOpen ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
                             </button>
                         </div>
 
                         <div className="min-h-0 flex-1">
-                            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                                Your workspace
+                            <p className={`mb-3 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 ${isOpen ? "" : "md:hidden"}`}>
+                                Workspace
                             </p>
 
-                            <nav aria-label="Main navigation" className="space-y-1">
+                            <nav aria-label="Main navigation" className="space-y-2">
                                 {menuItems.map((item) => {
                                     const Icon = item.icon;
                                     const isActive =
@@ -211,16 +232,17 @@ function Sidebar() {
                                             href={item.href}
                                             onClick={handleNavigation}
                                             aria-current={isActive ? "page" : undefined}
-                                            className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
+                                            className={`group relative flex min-h-[50px] items-center gap-3 rounded-2xl px-3 text-[14px] font-medium transition-all duration-200 ${isOpen ? "" : "md:justify-center md:px-0"} ${
                                                 isActive
-                                                    ? "bg-gradient-to-r from-violet-50 to-indigo-50/70 text-[#5145CD] shadow-sm ring-1 ring-indigo-100/80"
-                                                    : "text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-950"
+                                                    ? "bg-[#EEEAFE] font-semibold text-[#5145CD] shadow-[inset_0_0_0_1px_rgba(98,84,220,0.1)]"
+                                                    : "text-slate-600 hover:bg-white hover:text-slate-950 hover:shadow-[0_2px_8px_rgba(27,31,66,0.05)]"
                                             }`}
                                         >
-                                            <span className={`absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#6254DC] transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`} />
-                                            <Icon size={19} strokeWidth={isActive ? 2.2 : 1.8} className={`shrink-0 transition-colors ${isActive ? "text-[#6254DC]" : "text-slate-400 group-hover:text-slate-600"}`} />
+                                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${isActive ? "bg-white text-[#6254DC] shadow-[0_2px_6px_rgba(67,56,202,0.12)]" : "text-slate-400 group-hover:bg-slate-50 group-hover:text-slate-600"}`}>
+                                                <Icon size={19} strokeWidth={isActive ? 2.2 : 1.9} />
+                                            </span>
 
-                                            <span className="flex-1">{item.name}</span>
+                                            <span className={`flex-1 ${isOpen ? "" : "md:hidden"}`}>{item.name}</span>
 
                                             {/* {item.badge && (
                                                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs text-white">
@@ -233,19 +255,19 @@ function Sidebar() {
                             </nav>
                         </div>
 
-                        <div className="mt-6 border-t border-slate-100 pt-4">
+                        <div className="mt-6 border-t border-slate-200/70 pt-4">
                             <button
                                 type="button"
                                 onClick={() => setProfileOpen(true)}
-                                className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-slate-100/90 bg-white p-2.5 text-left shadow-[0_3px_14px_rgba(35,40,70,0.045)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
+                                className={`mb-2 flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 text-left shadow-[0_3px_12px_rgba(35,40,70,0.035)] transition-all duration-200 hover:border-indigo-200 hover:shadow-md ${isOpen ? "" : "md:justify-center md:px-1"}`}
                                 aria-label="Open profile details"
                             >
-                                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-100 to-indigo-100 font-bold text-[#5145CD] ring-1 ring-indigo-100">
+                                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[13px] bg-gradient-to-br from-violet-100 to-indigo-100 font-bold text-[#5145CD] ring-1 ring-indigo-100">
                                     {profileImageSrc ? <img src={profileImageSrc} alt="" className="h-full w-full object-cover" /> : user?.name?.charAt(0).toUpperCase() || "U"}
                                     <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
                                 </div>
 
-                                <div className="min-w-0 flex-1">
+                                <div className={`min-w-0 flex-1 ${isOpen ? "" : "md:hidden"}`}>
                                     <p className="truncate text-[13px] font-bold text-slate-900">
                                         {user?.name || "Student"}
                                     </p>
@@ -254,16 +276,16 @@ function Sidebar() {
                                         {user?.email || "Student Account"}
                                     </p>
                                 </div>
-                                <UserRound size={15} className="ml-auto shrink-0 text-slate-400" />
+                                <UserRound size={15} className={`ml-auto shrink-0 text-slate-400 ${isOpen ? "" : "md:hidden"}`} />
                             </button>
 
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 ${isOpen ? "" : "md:justify-center md:px-0"}`}
                             >
                                 <LogOut size={20} />
-                                Logout
+                                <span className={isOpen ? "" : "md:hidden"}>Logout</span>
                             </button>
                         </div>
                     </aside>

@@ -24,7 +24,7 @@ function Header({
 
     const { user } = useAuth();
     const { notifications } = useNotification();
-    const { toggleSidebar } = useSidebar();
+    const { isOpen: sidebarOpen, toggleSidebar } = useSidebar();
 
     const [internalSearch, setInternalSearch] = useState("");
     const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
@@ -89,8 +89,9 @@ function Header({
                     <button
                         type="button"
                         onClick={toggleSidebar}
-                        aria-label="Toggle navigation"
-                        className="rounded-xl border border-slate-200/80 bg-white p-2 text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#5145CD] md:hidden"
+                        aria-label="Toggle navigation sidebar"
+                        aria-expanded={sidebarOpen}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#5145CD] md:hidden"
                     >
                         <Menu size={20} />
                     </button>
