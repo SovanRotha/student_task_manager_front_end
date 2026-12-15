@@ -43,6 +43,30 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-geist-sans), sans-serif;
+}
+
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
 ::selection {
     color: #312e81;
     background: rgba(196, 181, 253, 0.55);
@@ -86,6 +110,27 @@ select:focus-visible {
     width: min(100%, 1480px);
     margin-inline: auto;
     padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2.75rem;
+}
+
+.workspace-page {
+    overflow-x: clip;
+}
+
+.workspace-page :where(img, svg, video, canvas) {
+    max-width: 100%;
+}
+
+.workspace-page :where(input, select, textarea) {
+    min-width: 0;
+}
+
+.workspace-page :where(.grid, .flex) > * {
+    min-width: 0;
+}
+
+.calendar-filter option {
+    color: #334155;
+    background: #fff;
 }
 
 .workspace-page .bg-white.rounded-3xl,
@@ -207,5 +252,16 @@ button {
     .modal-overlay,
     .modal-panel {
         animation: none;
+    }
+}
+
+@media (max-width: 639px) {
+    .workspace-container {
+        padding-top: 1.1rem;
+        padding-bottom: 2rem;
+    }
+
+    .workspace-page article.bg-white.rounded-3xl:hover {
+        transform: none;
     }
 }

@@ -27,6 +27,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
     title: "Komnot",
     description: "Manage your tasks efficiently",
+    icons: {
+        icon: "/komnot-icon.png",
+        apple: "/komnot-icon.png",
+    },
 };
 
 export default function RootLayout({

@@ -1,17 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTask } from "../context/taskContext";
+import { useCategory } from "../context/categoryContext";
 import type { Task } from "../model/task/task";
 import Header from "../components/header";
 import Link from "next/link";
 
 function Calendar() {
     const { tasks, loading, error } = useTask();
+    const { categories } = useCategory();
 
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [searchQuery, setSearchQuery] = useState("");
+    const [categoryFilter, setCategoryFilter] = useState("all");
+    const [priorityFilter, setPriorityFilter] = useState("all");
+    const [sortBy, setSortBy] = useState("deadline");
+
+    const filteredTasks = useMemo(() => tasks.filter((task) => {
+        const categoryId = task.category_id ?? task.categoryId ?? task.category?.id;
+        const matchesCategory = categoryFilter === "all" || String(categoryId ?? "") === categoryFilter;
+        const matchesPriority = priorityFilter === "all" || (task.priority ?? "").toLowerCase() === priorityFilter;
+        const query = searchQuery.trim().toLowerCase();
+        const matchesSearch = !query || task.title.toLowerCase().includes(query) || task.description?.toLowerCase().includes(query);
+        return matchesCategory && matchesPriority && matchesSearch;
+    }).sort((a, b) => {
+        if (sortBy === "priority") {
+            const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+            return (rank[(a.priority ?? "").toLowerCase()] ?? 3) - (rank[(b.priority ?? "").toLowerCase()] ?? 3);
+        }
+        if (sortBy === "title") return a.title.localeCompare(b.title);
+        const dateA = new Date(a.due_date ?? a.dueDate ?? "9999-12-31").getTime();
+        const dateB = new Date(b.due_date ?? b.dueDate ?? "9999-12-31").getTime();
+        return dateA - dateB;
+    }), [tasks, categoryFilter, priorityFilter, searchQuery, sortBy]);
 
 
     // Format date as YYYY-MM-DD
@@ -25,7 +48,7 @@ function Calendar() {
     // Get tasks for a particular date
     const getTasksByDate = (date: Date) => {
         const dateKey = getDateKey(date);
-        return tasks.filter((task: Task) => {
+        return filteredTasks.filter((task: Task) => {
             const dueDate = task.due_date ?? task.dueDate;
             if (!dueDate) return false;
             const matchesDate = String(dueDate).slice(0, 10) === dateKey;
@@ -118,6 +141,11 @@ function Calendar() {
 
     const completedCount = selectedTasks.filter((t) => t.status === "completed").length;
     const completionRate = selectedTasks.length > 0 ? Math.round((completedCount / selectedTasks.length) * 100) : 0;
+    const calendarFilters: { label: string; value: string; change: (value: string) => void; options: { value: string; label: string }[] }[] = [
+        { label: "Category", value: categoryFilter, change: setCategoryFilter, options: [{ value: "all", label: "All Categories" }, ...categories.map((category) => ({ value: String(category.id), label: category.name }))] },
+        { label: "Priority", value: priorityFilter, change: setPriorityFilter, options: [{ value: "all", label: "All Priorities" }, { value: "high", label: "High Priority" }, { value: "medium", label: "Medium Priority" }, { value: "low", label: "Low Priority" }] },
+        { label: "Sort tasks", value: sortBy, change: setSortBy, options: [{ value: "deadline", label: "Sort by: Deadline (Soonest)" }, { value: "priority", label: "Sort by: Priority" }, { value: "title", label: "Sort by: Title" }] },
+    ];
 
     return (
         <main className="workspace-page pb-12 font-inter">
@@ -135,10 +163,22 @@ function Calendar() {
                 </div>
 
                 {/* Main Content Grid: Calendar Grid on Left, Selected Day Detail on Right */}
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                <section aria-label="Filter calendar tasks" className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:grid-cols-2 sm:p-3.5 xl:grid-cols-3">
+                    {calendarFilters.map((filter) => (
+                        <label key={filter.label} className="relative block min-w-0">
+                            <span className="sr-only">{filter.label}</span>
+                            <select value={filter.value} onChange={(event) => filter.change(event.target.value)} className="calendar-filter w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 pr-9 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-white focus:border-indigo-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-100 sm:px-3.5 sm:py-2.5">
+                                {filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            </select>
+                            <svg aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        </label>
+                    ))}
+                </section>
+
+                <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:gap-6">
                     
                     {/* Left Column: Calendar Navigation & Grid */}
-                    <div className="xl:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-6">
+                    <div className="min-w-0 space-y-5 rounded-3xl border border-slate-100 bg-white p-4 shadow-sm sm:space-y-6 sm:p-6 xl:col-span-8 xl:p-8">
                         
                         {/* Month Navigator & Category Filter Pills */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
@@ -169,7 +209,7 @@ function Calendar() {
                             </div>
 
                             <div className="text-xs font-semibold text-slate-400 bg-indigo-50/60 px-3 py-1.5 rounded-xl text-[#5145CD]">
-                                {tasks.filter((task) => task.due_date ?? task.dueDate).length} tasks with due dates
+                                {filteredTasks.filter((task) => task.due_date ?? task.dueDate).length} tasks with due dates
                             </div>
                         </div>
 
@@ -202,7 +242,7 @@ function Calendar() {
                                 </div>
 
                                 {/* Calendar Grid (6 rows x 7 days = 42 cells) */}
-                                <div className="grid grid-cols-7 gap-1.5">
+                                <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                                     {calendarDays.map((date, index) => {
                                         const dateKey = getDateKey(date);
                                         const isCurrentMonth = date.getMonth() === currentDate.getMonth();
@@ -214,7 +254,9 @@ function Calendar() {
                                             <button
                                                 key={index}
                                                 onClick={() => setSelectedDate(date)}
-                                                className={`min-h-[110px] rounded-2xl p-2 text-left transition-all border flex flex-col justify-between cursor-pointer ${
+                                                aria-label={`${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${dayTasks.length ? `, ${dayTasks.length} tasks` : ""}`}
+                                                aria-pressed={isSelected}
+                                                className={`flex min-h-[76px] min-w-0 cursor-pointer flex-col justify-between rounded-xl border p-1.5 text-left transition-all sm:min-h-[100px] sm:rounded-2xl sm:p-2 lg:min-h-[110px] ${
                                                     isSelected
                                                         ? "bg-indigo-50/70 border-[#6C63FF] shadow-xs"
                                                         : isToday
@@ -227,7 +269,7 @@ function Calendar() {
                                                 {/* Date Number Badge */}
                                                 <div className="flex items-center justify-between">
                                                     <span
-                                                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                                                        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold sm:h-7 sm:w-7 sm:text-xs ${
                                                             isToday
                                                                 ? "bg-[#5145CD] text-white"
                                                                 : isSelected
@@ -240,7 +282,7 @@ function Calendar() {
                                                         {date.getDate()}
                                                     </span>
                                                     {isToday && (
-                                                        <span className="text-[9px] font-bold text-[#5145CD] uppercase">Today</span>
+                                                        <span className="hidden text-[9px] font-bold uppercase text-[#5145CD] sm:inline">Today</span>
                                                     )}
                                                 </div>
 
@@ -249,7 +291,7 @@ function Calendar() {
                                                     {dayTasks.slice(0, 2).map((task) => (
                                                         <div
                                                             key={task.id}
-                                                            className={`w-full rounded-lg px-2 py-1 text-[10px] font-semibold truncate border ${getStatusColor(
+                                                            className={`w-full truncate rounded-md border px-1 py-1 text-[9px] font-semibold sm:rounded-lg sm:px-2 sm:text-[10px] ${getStatusColor(
                                                                 task
                                                             )}`}
                                                         >
@@ -271,7 +313,7 @@ function Calendar() {
                     </div>
 
                     {/* Right Column: Selected Day Detail Panel matching reference image[cite: 8] */}
-                    <div className="xl:col-span-4 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-6">
+                    <div className="min-w-0 space-y-5 rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-24 xl:col-span-4 xl:space-y-6">
                         
                         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                             <div>
